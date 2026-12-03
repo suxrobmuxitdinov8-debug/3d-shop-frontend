@@ -1,0 +1,17 @@
+export const S = {
+  app: { fontFamily: "system-ui,-apple-system,sans-serif", minHeight: "100vh", background: "#f5f5f7", color: "#111" } as React.CSSProperties,
+  tabs: { display: "flex", position: "sticky" as const, top: 0, background: "#fff", borderBottom: "1px solid #e5e5ea", zIndex: 10 } as React.CSSProperties,
+  tab: (a: boolean): React.CSSProperties => ({ flex: 1, padding: "14px 0", textAlign: "center", cursor: "pointer", fontWeight: a ? 600 : 400, color: a ? "#007aff" : "#666", borderBottom: a ? "2px solid #007aff" : "2px solid transparent" }),
+  content: { padding: 16, paddingBottom: 40 } as React.CSSProperties,
+  card: { background: "#fff", borderRadius: 12, padding: 12, marginBottom: 12, boxShadow: "0 1px 3px rgba(0,0,0,0.06)" } as React.CSSProperties,
+  grid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 } as React.CSSProperties,
+  img: { width: "100%", height: 140, objectFit: "cover" as const, borderRadius: 8, background: "#eee" } as React.CSSProperties,
+  btn: { background: "#007aff", color: "#fff", border: 0, padding: "10px 16px", borderRadius: 8, fontSize: 15, fontWeight: 600, cursor: "pointer", width: "100%" } as React.CSSProperties,
+  btnGray: { background: "#e5e5ea", color: "#111", border: 0, padding: "10px 16px", borderRadius: 8, fontSize: 15, cursor: "pointer" } as React.CSSProperties,
+  input: { width: "100%", padding: 10, border: "1px solid #d1d1d6", borderRadius: 8, fontSize: 15, boxSizing: "border-box" as const, marginBottom: 8 } as React.CSSProperties,
+  h1: { fontSize: 22, margin: "0 0 12px" } as React.CSSProperties,
+  h2: { fontSize: 17, margin: "0 0 6px" } as React.CSSProperties,
+  price: { fontWeight: 600, color: "#007aff", fontSize: 15 } as React.CSSProperties,
+  overlay: { position: "fixed" as const, inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "flex-end", zIndex: 100 } as React.CSSProperties,
+  sheet: { background: "#fff", width: "100%", borderRadius: "16px 16px 0 0", padding: 20, maxHeight: "90vh", overflow: "auto" } as React.CSSProperties,
+};
