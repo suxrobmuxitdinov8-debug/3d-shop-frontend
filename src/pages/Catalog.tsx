@@ -24,6 +24,7 @@ export default function Catalog() {
             <img src={p.image_url || "https://via.placeholder.com/200"} style={S.img} />
             <div style={{...S.h2, marginTop: 8}}>{p.title}</div>
             <div style={S.price}>{fmt(p.price, p.currency)}</div>
+            <div style={{fontSize: 12, color: p.stock > 0 ? "green" : "red", marginTop: 4}}>{p.stock > 0 ? `В наличии: ${p.stock}` : "Нет в наличии"}</div>
           </div>
         ))}
       </div>
@@ -65,7 +66,7 @@ function ProductSheet({ product, onClose, onDone }: { product: Product; onClose:
         <input style={S.input} placeholder="Адрес (опционально)" value={address} onChange={e=>setAddress(e.target.value)} />
         <input style={S.input} placeholder="Комментарий" value={comment} onChange={e=>setComment(e.target.value)} />
         {msg && <div style={{marginBottom: 8, fontSize: 14}}>{msg}</div>}
-        <button style={{...S.btn, opacity: busy ? 0.6 : 1}} disabled={busy} onClick={submit}>{busy ? "Отправка..." : "Оформить заказ"}</button>
+        <button style={{...S.btn, opacity: (busy || product.stock === 0) ? 0.6 : 1}} disabled={busy || product.stock === 0} onClick={submit}>{busy ? "Отправка..." : (product.stock === 0 ? "Нет в наличии" : "Оформить заказ")}</button>
       </div>
     </div>
   );
