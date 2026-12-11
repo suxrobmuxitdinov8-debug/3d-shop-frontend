@@ -3,15 +3,27 @@ const API = import.meta.env.VITE_API_BASE;
 const tg = (window as any).Telegram?.WebApp;
 const initData = (): string => tg?.initData || localStorage.getItem("devInit") || "";
 async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
-  const r = await fetch(`${API}${path}`, { ...opts, headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData(), ...(opts.headers || {}) } });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 20000);
+  try {
+    const r = await fetch(`${API}${path}`, { ...opts, signal: controller.signal, headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData(), ...(opts.headers || {}) } });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body?.detail || `Ошибка сервера (${r.status})`);
+    return body as T;
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error("Сервер долго не отвечает. Попробуйте ещё раз через минуту.");
+    if (error instanceof Error) throw error;
+    throw new Error("Не удалось подключиться к серверу.");
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 export const api = {
   products: () => req<Product[]>("/api/products"),
   product: (id: number) => req<Product>(`/api/products/${id}`),
   news: () => req<News[]>("/api/products/meta/news"),
-  status: () => req<{orders_open: boolean}>("/api/products/meta/status"),
+  status: () => req<{ orders_open: boolean; cost_per_gram: number; banner_text: string; banner_image: string | null; banner_active: boolean; available_colors: string | null }>("/api/products/meta/status"),
   myOrders: () => req<Order[]>("/api/orders/my"),
-  createOrder: (b: any) => req<Order>("/api/orders", { method: "POST", body: JSON.stringify(b) }),
+  createOrder: (body: unknown) => req<Order>("/api/orders", { method: "POST", body: JSON.stringify(body) }),
+  cancelOrder: (id: number) => req<{ ok: boolean }>(`/api/orders/${id}/cancel`, { method: "PUT" }),
 };
