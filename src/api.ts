@@ -26,4 +26,5 @@ export const api = {
   myOrders: () => req<Order[]>("/api/orders/my"),
   createOrder: (body: unknown) => req<Order>("/api/orders", { method: "POST", body: JSON.stringify(body) }),
   cancelOrder: (id: number) => req<{ ok: boolean }>(`/api/orders/${id}/cancel`, { method: "PUT" }),
+  support: (message: string, orderId?: number) => req<{ ok: boolean }>("/api/support", { method: "POST", body: JSON.stringify({ message, order_id: orderId ?? null }) }),
 };

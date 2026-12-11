@@ -4,11 +4,12 @@ import Cart from "./pages/Cart";
 import CustomPrint from "./pages/CustomPrint";
 import MyOrders from "./pages/MyOrders";
 import Profile from "./pages/Profile";
+import Support from "./pages/Support";
 import { api } from "./api";
 import type { Product } from "./types";
 import { S } from "./styles";
 const tg = (window as any).Telegram?.WebApp;
-type Tab = "catalog" | "cart" | "custom" | "orders" | "profile";
+type Tab = "catalog" | "cart" | "custom" | "orders" | "profile" | "support";
 type Line = { product: Product; quantity: number };
 const tabs: Array<{ id: Tab; label: string }> = [{ id: "catalog", label: "Каталог" }, { id: "cart", label: "Корзина" }, { id: "custom", label: "Печать на заказ" }, { id: "orders", label: "Мои заказы" }, { id: "profile", label: "Профиль" }];
 export default function App() {
@@ -26,14 +27,15 @@ export default function App() {
   }, []);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   return <div style={S.app}>
-    <header className="mini-header"><a href="#catalog" onClick={e => { e.preventDefault(); setTab("catalog"); }} className="mini-brand"><span className="mini-logo">3D</span><span><b>PRINT SHOP</b><small>Печать и модели</small></span></a><a className="mini-support" href="https://t.me/suxrobmuxitdinov" target="_blank" rel="noreferrer">Поддержка</a></header>
+    <header className="mini-header"><a href="#catalog" onClick={e => { e.preventDefault(); setTab("catalog"); }} className="mini-brand"><span className="mini-logo">3D</span><span><b>PRINT SHOP</b><small>Печать и модели</small></span></a><button className="mini-support" type="button" onClick={() => setTab("support")}>Поддержка</button></header>
     <nav className="mini-tabs" aria-label="Разделы магазина">{tabs.map(item => <button key={item.id} type="button" aria-current={tab === item.id ? "page" : undefined} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>{item.label}{item.id === "cart" && cartCount > 0 && <span className="mini-count">{cartCount}</span>}</button>)}</nav>
     <main className="mini-content">
       {tab === "catalog" && <Catalog addToCart={addToCart} ordersOpen={shopStatus.orders_open} banner={shopStatus} />}
       {tab === "cart" && <Cart items={cart} setItems={setCart} ordersOpen={shopStatus.orders_open} />}
       {tab === "custom" && <CustomPrint ordersOpen={shopStatus.orders_open} costPerGram={shopStatus.cost_per_gram} colors={shopStatus.available_colors} />}
       {tab === "orders" && <MyOrders />}
-      {tab === "profile" && <Profile />}
+      {tab === "profile" && <Profile onSupport={() => setTab("support")} />}
+      {tab === "support" && <Support />}
     </main>
     <style>{`.mini-header{height:72px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1160px)/2));background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid #e7eaff;box-shadow:0 5px 20px #536dff0b}.mini-brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#172033}.mini-logo{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#427bff,#7146ff 65%,#ff65a3);color:#fff;font-size:15px;font-weight:850;box-shadow:0 7px 17px #6753ed3b}.mini-brand b{display:block;font-size:13px;letter-spacing:.85px}.mini-brand small{display:block;margin-top:3px;font-size:11px;color:#77819a}.mini-support{padding:11px 16px;border:1px solid #d9defe;border-radius:12px;background:linear-gradient(120deg,#f2f4ff,#fff2fa);color:#5a4edb;text-decoration:none;font-size:13px;font-weight:750}.mini-tabs{position:sticky;top:72px;z-index:18;display:flex;justify-content:center;overflow:auto;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);border-bottom:1px solid #e7eaff;padding:0 10px;scrollbar-width:none}.mini-tabs::-webkit-scrollbar{display:none}.mini-tabs button{position:relative;white-space:nowrap;padding:16px 17px;border:0;border-bottom:3px solid transparent;background:transparent;color:#727d96;font-size:13px;font-weight:700;cursor:pointer}.mini-tabs button.active{border-image:linear-gradient(90deg,#4779ff,#944bff,#ff68a4) 1;color:#574dde}.mini-count{margin-left:6px;padding:3px 7px;border-radius:10px;background:linear-gradient(120deg,#5c7bff,#a64cff);color:#fff;font-size:10px}.mini-content{max-width:1160px;min-height:calc(100vh - 138px);margin:0 auto;padding:28px 20px 60px}.mini-content .store-primary-button{width:100%;min-height:52px;border:0;border-radius:14px;padding:14px 18px;background:linear-gradient(105deg,#4b79ff,#8050ff 58%,#e755ae);color:#fff;font-size:15px;font-weight:800;letter-spacing:.1px;cursor:pointer;box-shadow:0 8px 19px #6d58e83b}.mini-content .store-primary-button:disabled{background:linear-gradient(105deg,#8c9bea,#a28ce0 58%,#d390b6);color:#fff;opacity:.9;box-shadow:none;cursor:not-allowed}.mini-content button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}.mini-content button:not(:disabled):active{transform:scale(.98)}@media(max-width:560px){.mini-header{height:62px;padding:0 13px}.mini-tabs{top:62px;justify-content:flex-start}.mini-tabs button{padding:14px 13px;font-size:12px}.mini-content{padding:21px 13px 38px}}`}</style>
   </div>;
