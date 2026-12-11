@@ -4,7 +4,8 @@ const tg = (window as any).Telegram?.WebApp;
 const initData = (): string => tg?.initData || localStorage.getItem("devInit") || "";
 async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 20000);
+  // Render may need extra time to wake its free instance after it has been idle.
+  const timer = window.setTimeout(() => controller.abort(), 60000);
   try {
     const r = await fetch(`${API}${path}`, { ...opts, signal: controller.signal, headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": initData(), ...(opts.headers || {}) } });
     const body = await r.json().catch(() => ({}));

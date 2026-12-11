@@ -18,7 +18,15 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("catalog");
   const [cart, setCart] = useState<Line[]>([]);
   const [shopStatus, setShopStatus] = useState({ orders_open: true, cost_per_gram: 250, banner_text: "", banner_image: null as string | null, banner_active: false, available_colors: null as string | null });
-  useEffect(() => { tg?.ready(); tg?.expand(); api.status().then(setShopStatus).catch(() => setShopStatus(current => ({ ...current, orders_open: false }))); }, []);
+  useEffect(() => {
+    tg?.ready(); tg?.expand();
+    const refreshStatus = () => { void api.status().then(setShopStatus).catch(() => undefined); };
+    refreshStatus();
+    const onVisible = () => { if (document.visibilityState === "visible") refreshStatus(); };
+    window.addEventListener("focus", refreshStatus);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { window.removeEventListener("focus", refreshStatus); document.removeEventListener("visibilitychange", onVisible); };
+  }, []);
   const addToCart = useCallback((product: Product) => {
     setCart(current => {
       const existing = current.find(line => line.product.id === product.id);
