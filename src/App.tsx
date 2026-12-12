@@ -20,6 +20,7 @@ export default function App() {
   const [shopStatus, setShopStatus] = useState({ orders_open: true, cost_per_gram: 250, banner_text: "", banner_image: null as string | null, banner_active: false, available_colors: null as string | null });
   useEffect(() => {
     tg?.ready(); tg?.expand();
+    void api.registerVisitor().catch(() => undefined);
     const refreshStatus = () => { void api.status().then(setShopStatus).catch(() => undefined); };
     refreshStatus();
     const onVisible = () => { if (document.visibilityState === "visible") refreshStatus(); };

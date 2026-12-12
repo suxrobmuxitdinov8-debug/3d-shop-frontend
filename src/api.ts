@@ -20,6 +20,7 @@ async function req<T>(path: string, opts: RequestInit = {}): Promise<T> {
   }
 }
 export const api = {
+  registerVisitor: () => req<{ ok: boolean; telegram_id: number }>("/api/users/me", { method: "POST" }),
   products: () => req<Product[]>("/api/products"),
   product: (id: number) => req<Product>(`/api/products/${id}`),
   news: () => req<News[]>("/api/products/meta/news"),
