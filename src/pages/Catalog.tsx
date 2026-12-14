@@ -5,10 +5,11 @@ import { fmt } from "../types";
 import { S } from "../styles";
 import { tr, type Lang } from "../i18n";
 
-type Props = { lang: Lang; addToCart: (product: Product) => void; ordersOpen: boolean; banner: { banner_active: boolean; banner_text: string; banner_image: string | null } };
-export default function Catalog({ lang, addToCart, ordersOpen, banner }: Props) {
+type Props = { lang: Lang; addToCart: (product: Product) => void; ordersOpen: boolean; banner: { banner_active: boolean; banner_text: string; banner_image: string | null }; onAskSupport: (draft:string)=>void };
+export default function Catalog({ lang, addToCart, ordersOpen, banner, onAskSupport }: Props) {
   const [products, setProducts] = useState<Product[]>([]);
   const [news, setNews] = useState<News[]>([]);
+  const [reviews, setReviews] = useState<Array<{id:number;product:string;customer:string;rating:number;text:string;admin_reply:string|null;created_at:string|null}>>([]);
   const [newsLoading, setNewsLoading] = useState(true);
   const [newsError, setNewsError] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
@@ -30,6 +31,7 @@ export default function Catalog({ lang, addToCart, ordersOpen, banner }: Props) 
   useEffect(() => {
     void load();
     void loadNews();
+    void api.reviews().then(setReviews).catch(()=>setReviews([]));
   }, []);
   useEffect(() => {
     const refreshOnFocus = () => { void loadNews(); };
@@ -43,6 +45,7 @@ export default function Catalog({ lang, addToCart, ordersOpen, banner }: Props) 
     {banner.banner_active && (banner.banner_text?.trim() || banner.banner_image) && <div className="store-banner" role="note" style={banner.banner_image ? { backgroundImage: `linear-gradient(90deg,#12244be6,#12244b83),url(${banner.banner_image})` } : undefined}>{banner.banner_text?.trim()}</div>}
     {!ordersOpen && <div className="store-notice">{tr(lang, "shopClosed")}</div>}
     {(news.length > 0 || newsLoading || newsError) && <section className="store-news"><b>{tr(lang, "news")}</b>{newsLoading && news.length === 0 && <p>{tr(lang, "newsLoading")}</p>}{newsError && <p role="alert">{tr(lang, "newsLoadError")} <button type="button" onClick={() => void loadNews()}>{tr(lang, "retryNews")}</button></p>}{news.slice(0, 2).map(n => <p key={n.id}><strong>{n.title}</strong> · {n.body}</p>)}</section>}
+    <section className="store-news" aria-label={tr(lang,"publicReviewsTitle")}><b>{tr(lang,"publicReviewsTitle")}</b>{reviews.length===0?<p>{tr(lang,"noPublicReviews")}</p>:reviews.map(r=><article key={r.id} style={{marginTop:12,padding:12,borderRadius:12,background:"#fff",border:"1px solid #e9eaff"}}><div style={{display:"flex",justifyContent:"space-between",gap:8}}><strong>{r.product}</strong><span aria-label={`${r.rating} / 5`}>{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</span></div>{r.text&&<p style={{margin:"8px 0",color:"#596579"}}>{r.text}</p>}{r.admin_reply&&<p style={{margin:"8px 0",color:"#596579"}}><b>{tr(lang,"adminReply")}:</b> {r.admin_reply}</p>}<button type="button" onClick={()=>onAskSupport(tr(lang,"reviewQuestionDraft"))}>{tr(lang,"askAdminAboutReview")}</button></article>)}</section>
     <div className="store-catalog-tools"><h2>{tr(lang, "catalog")}</h2><input aria-label={tr(lang, "search")} placeholder={tr(lang, "search")} value={search} onChange={e => setSearch(e.target.value)} /></div>
     {err && <div className="store-error" role="alert">{err}<button type="button" onClick={() => void load()}>{tr(lang, "retry")}</button></div>}
     {loading ? <div style={S.grid}>{Array.from({ length: 6 }, (_, i) => <div className="store-skeleton-card" key={i}><div className="store-skeleton-image" /><div className="store-skeleton-line" /><div className="store-skeleton-line short" /><div className="store-skeleton-button" /></div>)}</div> : visible.length ? <div style={S.grid}>

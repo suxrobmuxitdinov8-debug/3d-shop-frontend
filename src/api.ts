@@ -24,6 +24,7 @@ export const api = {
   products: () => req<Product[]>("/api/products"),
   product: (id: number) => req<Product>(`/api/products/${id}`),
   news: () => req<News[]>("/api/products/meta/news"),
+  reviews: () => req<Array<{id:number;product:string;customer:string;rating:number;text:string;admin_reply:string|null;created_at:string|null}>>("/api/products/meta/reviews"),
   status: () => req<{ orders_open: boolean; cost_per_gram: number; banner_text: string; banner_image: string | null; banner_active: boolean; available_colors: string | null }>("/api/products/meta/status"),
   myOrders: () => req<Order[]>("/api/orders/my"),
   myReviews: () => req<Array<{order_id:number;rating:number;text:string;admin_reply:string|null}>>("/api/orders/reviews/my"),

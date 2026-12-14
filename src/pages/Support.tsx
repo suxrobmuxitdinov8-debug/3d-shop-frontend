@@ -3,8 +3,8 @@ import { api } from "../api";
 import { S } from "../styles";
 import { tr, type Lang } from "../i18n";
 
-export default function Support({ lang }: { lang: Lang }) {
-  const [message, setMessage] = useState("");
+export default function Support({ lang, initialMessage = "", onMessageSent }: { lang: Lang; initialMessage?: string; onMessageSent?: () => void }) {
+  const [message, setMessage] = useState(initialMessage);
   const [orderId, setOrderId] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string }>({ ok: false, text: "" });
@@ -16,6 +16,7 @@ export default function Support({ lang }: { lang: Lang }) {
       await api.support(message.trim(), orderId ? Number(orderId) : undefined);
       setResult({ ok: true, text: tr(lang, "supportSent") });
       setMessage(""); setOrderId("");
+      onMessageSent?.();
     } catch (error) {
       setResult({ ok: false, text: error instanceof Error ? error.message : tr(lang, "supportFailed") });
     } finally { setBusy(false); }
